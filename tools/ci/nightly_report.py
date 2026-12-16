@@ -16,6 +16,11 @@ Matrix shards count as one job: ``page workflows (webkit, shard 2/3)`` reports
 as ``page workflows (webkit)``. Titles are matched exactly, so an issue is
 never opened twice and never closed by another job's result.
 
+A repository with issues turned off - a fork usually has them off - has
+nothing to report and no issue to open, so the script prints that and passes:
+a red job is still red in the run itself, and the report job exists only to
+say so somewhere it is read.
+
 Runs with ``GH_TOKEN``, ``GITHUB_REPOSITORY``, ``GITHUB_RUN_ID``,
 ``GITHUB_SHA`` and ``GITHUB_SERVER_URL`` from the workflow, plus
 ``RUN_ATTEMPT``, and calls the ``gh`` CLI. It exits non-zero when a call
@@ -77,6 +82,11 @@ def read_jobs(gh: Gh, repository: str, run_id: str, attempt: str) -> list[dict]:
     return [job for page in json.loads(pages) for job in page["jobs"]]
 
 
+def issues_enabled(gh: Gh, repository: str) -> bool:
+    """Whether the repository takes issues at all; a fork usually turns them off."""
+    return bool(json.loads(gh(["api", f"repos/{repository}"]))["has_issues"])
+
+
 def open_issue(gh: Gh, repository: str, title: str) -> Optional[int]:
     """The number of the open issue with exactly this title, if any."""
     found = gh(
@@ -124,6 +134,8 @@ def failure_text(legs: list[dict], run_url: str, sha: str) -> str:
 def report(gh: Gh, environment: dict[str, str]) -> list[str]:
     """Write the issues for one run; the lines saying what was done."""
     repository = environment["GITHUB_REPOSITORY"]
+    if not issues_enabled(gh, repository):
+        return [f"reporting skipped: {repository} has issues disabled"]
     run_id = environment["GITHUB_RUN_ID"]
     sha = environment["GITHUB_SHA"][:7]
     server = environment.get("GITHUB_SERVER_URL", "https://github.com")

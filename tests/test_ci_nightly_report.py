@@ -29,16 +29,19 @@ def job(name, conclusion):
 
 
 class FakeGh:
-    """Answers the two reads from fixtures and records every call."""
+    """Answers the reads from fixtures and records every call."""
 
-    def __init__(self, jobs, issues=()):
+    def __init__(self, jobs, issues=(), repository_has_issues=True):
         self.pages = [{"jobs": jobs[:2]}, {"jobs": jobs[2:]}]
         self.issues = list(issues)
+        self.has_issues = repository_has_issues
         self.calls = []
 
     def __call__(self, arguments):
         self.calls.append(arguments)
         if arguments[0] == "api":
+            if len(arguments) == 2:  # the repository itself
+                return json.dumps({"has_issues": self.has_issues})
             return json.dumps(self.pages)
         if arguments[:2] == ["issue", "list"]:
             return json.dumps(self.issues)
@@ -90,15 +93,27 @@ class TestReport(unittest.TestCase):
         gh = FakeGh([job("a", "success"), job("b", "success"), job("c", "success")])
         done = nightly_report.report(gh, ENVIRONMENT)
         self.assertEqual(
-            gh.calls[0],
+            gh.calls[:2],
             [
-                "api",
-                "--paginate",
-                "--slurp",
-                "repos/owner/repo/actions/runs/77/attempts/2/jobs?per_page=100",
+                ["api", "repos/owner/repo"],
+                [
+                    "api",
+                    "--paginate",
+                    "--slurp",
+                    "repos/owner/repo/actions/runs/77/attempts/2/jobs?per_page=100",
+                ],
             ],
         )
         self.assertEqual(done, ["a: passing", "b: passing", "c: passing"])
+        self.assertEqual(gh.writes(), [])
+
+    def test_a_repository_with_issues_disabled_reports_nothing(self):
+        gh = FakeGh([job("perf budget", "failure")], repository_has_issues=False)
+        done = nightly_report.report(gh, ENVIRONMENT)
+        self.assertEqual(done, ["reporting skipped: owner/repo has issues disabled"])
+        self.assertEqual(
+            gh.calls, [["api", "repos/owner/repo"]], "the run is not even read"
+        )
         self.assertEqual(gh.writes(), [])
 
     def test_a_failing_job_without_an_issue_opens_one(self):
@@ -131,7 +146,7 @@ class TestReport(unittest.TestCase):
         self.assertIn("timed_out", body)
         self.assertNotIn("shard 1/3", body)
         self.assertEqual(done, ["page workflows (webkit): failing, opened an issue"])
-        search = gh.calls[1]
+        search = next(call for call in gh.calls if call[:2] == ["issue", "list"])
         self.assertEqual(
             search[search.index("--search") + 1],
             'in:title "nightly: page workflows (webkit) failing"',
@@ -173,7 +188,11 @@ class TestReport(unittest.TestCase):
         )
         done = nightly_report.report(gh, ENVIRONMENT)
         self.assertEqual(gh.writes(), [])
-        self.assertEqual(len(gh.calls), 1, "no issue is even looked up")
+        self.assertEqual(
+            [call for call in gh.calls if call[0] == "issue"],
+            [],
+            "no issue is even looked up",
+        )
         self.assertEqual(
             done,
             [

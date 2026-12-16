@@ -6,7 +6,8 @@ permissions:
 # Everything that is not in the gate (#666): other browsers, the phone-size project, other Pythons,
 # Windows, a real mount, a real ComfyUI and the wall-clock budget. It never runs on a pull request or
 # a merge and no context here is required. A failing job opens or updates one issue
-# ("nightly: <job> failing"); the next green run closes it. To try a branch before it merges:
+# ("nightly: <job> failing"); the next green run closes it. A repository with issues disabled (a fork
+# usually has them off) reports nothing. To try a branch before it merges:
 # gh workflow run nightly.yml --ref <branch> (a branch run files no issues).
 on:
   schedule:
@@ -337,7 +338,7 @@ jobs:
   # One issue per job (tools/ci/nightly_report.py): a job with a failed leg opens "nightly: <job>
   # failing" or comments on the open one; a job whose legs all passed closes its open issue. Shards
   # of one browser count as one job. Only runs of main report: a manual run of a branch changes no
-  # issue.
+  # issue, and a repository with issues disabled (a fork usually has them off) reports nothing.
   report:
     name: report by issue
     needs: [python-linux, python-windows, native-trash-linux, perf-budget, comfyui, browser-workflows]

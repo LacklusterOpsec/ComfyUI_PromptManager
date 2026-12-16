@@ -808,7 +808,9 @@ with a write permission: `issues: write`). For each job of the run:
 Shards of one browser are one job (`nightly: page workflows (webkit) failing`).
 Only a run of `main` reports; a manual run of a branch files nothing. A red
 nightly job is a failure like any other: read the log, fix the cause. It blocks
-no merge, and it is never rerun to green.
+no merge, and it is never rerun to green. A repository with issues turned off
+(a fork usually has them off) has no issue to open: the script says so and
+passes, and a failing job is still a red job in the run itself.
 
 ### Flaky tests and quarantine
 
