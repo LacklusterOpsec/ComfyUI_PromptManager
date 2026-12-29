@@ -266,7 +266,7 @@ def _public_path(path):
 
 def _canonical(path):
     """Resolve symlinks and normalise case so paths compare on every OS."""
-    return Path(os.path.normcase(os.path.realpath(str(path))))
+    return preview_store._canonical(path)
 
 
 def _is_within(path, root):

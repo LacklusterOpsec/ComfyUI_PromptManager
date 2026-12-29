@@ -94,6 +94,22 @@ class TestSourceModePaths(SourceModeCase):
             preview_store.owns(self.root, self.root.parent / "elsewhere.webp")
         )
 
+    @unittest.skipUnless(os.sep == "\\", "Windows extended-length paths")
+    def test_owns_ignores_a_windows_extended_length_prefix(self):
+        # realpath can briefly return \\?\ for a path while another thread
+        # creates its folder; it still names the same file inside the store.
+        inside = self.root / "thumbnails" / "a_thumb.webp"
+        real_realpath = os.path.realpath
+
+        def racing_realpath(path):
+            resolved = real_realpath(path)
+            return "\\\\?\\" + resolved if Path(path) == inside else resolved
+
+        with unittest.mock.patch.object(
+            preview_store.os.path, "realpath", racing_realpath
+        ):
+            self.assertTrue(preview_store.owns(self.root, inside))
+
     @unittest.skipUnless(hasattr(os, "symlink"), "needs symlinks")
     def test_owns_refuses_a_store_linked_out_of_the_source(self):
         outside = Path(self._tmp.name) / "outside"

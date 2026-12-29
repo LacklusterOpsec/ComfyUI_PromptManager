@@ -122,9 +122,27 @@ def bump_generation():
         return _generation
 
 
+def _plain_win_path(path):
+    """*path* without Windows' extended-length ``\\\\?\\`` prefix.
+
+    ``os.path.realpath`` can return the extended-length spelling for a path
+    while another thread creates a folder in it (a Windows-only race), while
+    the same path resolved a moment later has the plain drive spelling. Strip
+    the prefix so both compare equal.
+    """
+    if os.sep != "\\":
+        return path
+    if path[:8].lower() == "\\\\?\\unc\\":
+        return "\\\\" + path[8:]
+    if path.startswith("\\\\?\\"):
+        return path[4:]
+    return path
+
+
 def _canonical(path):
     """Resolved and case-folded, so paths compare on every OS."""
-    return Path(os.path.normcase(os.path.realpath(str(path))))
+    resolved = _plain_win_path(os.path.realpath(str(path)))
+    return Path(os.path.normcase(resolved))
 
 
 def _within(path, folder):
