@@ -30,6 +30,12 @@ class TrashFolderNameTests(unittest.TestCase):
         self.assertFalse(is_skipped_folder("Thumbnails"))
         self.assertFalse(is_trash_folder("thumbnails"))
 
+    def test_thumbnails_cache_is_skipped_exactly(self):
+        self.assertTrue(is_skipped_folder(".thumbnails_cache"))
+        self.assertFalse(is_skipped_folder(".Thumbnails_Cache"))
+        self.assertFalse(is_trash_folder(".thumbnails_cache"))
+        self.assertTrue(in_skipped_folder(("sub", ".thumbnails_cache", "x.jpg")))
+
     def test_folder_parts(self):
         self.assertTrue(in_skipped_folder(("a", ".Trash-1000", "files")))
         self.assertTrue(in_skipped_folder(("thumbnails",)))

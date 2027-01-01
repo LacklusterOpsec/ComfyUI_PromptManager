@@ -247,6 +247,71 @@ class TestGzipMiddleware(AioHTTPTestCase):
         self.assertEqual(len(await resp.read()), 4000)
 
 
+class TestGzipWithHostCompression(AioHTTPTestCase):
+    """ComfyUI's --enable-compress-response-body middleware owns JSON/text.
+
+    Both middlewares compressing the same response sends gzip bytes wrapped in
+    deflate with ``Content-Encoding: deflate``; browsers decode once and the
+    page gets gzip bytes instead of JSON (health checks failed this way).
+    """
+
+    async def get_application(self):
+        big_json = json.dumps({"data": "x" * 4000})
+
+        @web.middleware
+        async def compress_body(request, handler):
+            response = await handler(request)
+            if not isinstance(response, web.Response):
+                return response
+            if response.content_type not in ["application/json", "text/plain"]:
+                return response
+            if response.body and "gzip" in request.headers.get("Accept-Encoding", ""):
+                response.enable_compression()
+            return response
+
+        async def big(request):
+            return web.json_response(text=big_json)
+
+        async def page(request):
+            return web.Response(text="<p>" + "x" * 4000 + "</p>", content_type="text/html")
+
+        app = web.Application(middlewares=[compress_body, api_module._gzip_middleware])
+        app.router.add_get("/prompt_manager/big", big)
+        app.router.add_get("/prompt_manager/page", page)
+        return app
+
+    async def _raw_get(self, path):
+        return await self.client.request(
+            "GET",
+            path,
+            headers={"Accept-Encoding": "gzip, deflate, br"},
+            auto_decompress=False,
+            skip_auto_headers=["Accept-Encoding"],
+        )
+
+    async def test_json_is_compressed_once_and_parses(self):
+        import zlib
+
+        resp = await self._raw_get("/prompt_manager/big")
+        encoding = resp.headers.get("Content-Encoding")
+        raw = await resp.read()
+        if encoding == "gzip":
+            import gzip
+
+            body = gzip.decompress(raw)
+        else:
+            self.assertEqual(encoding, "deflate")
+            body = zlib.decompress(raw)
+        self.assertEqual(json.loads(body), {"data": "x" * 4000})
+
+    async def test_html_is_still_gzipped_by_prompt_manager(self):
+        import gzip
+
+        resp = await self._raw_get("/prompt_manager/page")
+        self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
+        self.assertIn(b"<p>", gzip.decompress(await resp.read()))
+
+
 # ── JSON body reader ──────────────────────────────────────────────────
 
 

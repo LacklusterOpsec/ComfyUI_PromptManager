@@ -2703,7 +2703,8 @@ job after `file_check` confirms containment and non-symlink, and the review step
   `tests/browser/workspace-images-delete.spec.mjs`.
 - **Trash folders inside an output root** (#501, `utils/media_folders.py`): no walker
   descends a folder below a root named `.Trash`, `.Trash-<digits>`, `.Trashes` or
-  `$RECYCLE.BIN` (any case), as none descends `thumbnails`: the workspace and legacy
+  `$RECYCLE.BIN` (any case), as none descends `thumbnails` or another extension's
+  `.thumbnails_cache`: the workspace and legacy
   listings (`_walk_media`, `_settled_entry`), the metadata scan and duplicate find
   (`_collect_media_files`), the legacy auto-tag listing (`_collect_scan_files`) and the
   delete review (`trash-folder`), and the image monitor, which tests the folders below the

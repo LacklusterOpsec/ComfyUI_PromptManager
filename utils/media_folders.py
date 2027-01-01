@@ -1,6 +1,7 @@
 """The folders no media walker lists below an output root (#501).
 
-``thumbnails`` holds PromptManager's own previews. A trash folder that sits
+``thumbnails`` holds PromptManager's own previews and ``.thumbnails_cache``
+another extension's preview cache. A trash folder that sits
 inside an output root (``D:\\$RECYCLE.BIN`` when ``D:\\`` is a root,
 ``.Trash-1000`` at a mount point, ``.Trashes`` on a macOS volume) holds files
 the user threw away: they are not outputs, so they are never listed, scanned,
@@ -15,6 +16,9 @@ import os
 
 TRASH_FOLDER_NAMES = frozenset({".trash", ".trashes", "$recycle.bin"})
 PREVIEW_FOLDER = "thumbnails"
+# Another extension's preview cache; it holds previews of gallery files,
+# never outputs.
+THUMBNAIL_CACHE_FOLDER = ".thumbnails_cache"
 
 
 def is_trash_folder(name: str) -> bool:
@@ -28,8 +32,9 @@ def is_trash_folder(name: str) -> bool:
 
 
 def is_skipped_folder(name: str) -> bool:
-    """A folder no walker descends: ``thumbnails`` (exact) or a trash folder."""
-    return name == PREVIEW_FOLDER or is_trash_folder(name)
+    """A folder no walker descends: ``thumbnails`` or ``.thumbnails_cache`` (exact),
+    or a trash folder."""
+    return name in (PREVIEW_FOLDER, THUMBNAIL_CACHE_FOLDER) or is_trash_folder(name)
 
 
 def path_separators(pathmod=os.path) -> str:

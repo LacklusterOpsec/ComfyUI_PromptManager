@@ -2,12 +2,12 @@
 
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-const { installClassicControls } = await import(api.fileURL('/prompt_manager/js/classic-node.js'));
-const { installFocusedNode, installSplitNode, installPairNode } = await import(api.fileURL('/prompt_manager/js/focused-node.js'));
-const { installPromptBridge } = await import(api.fileURL('/prompt_manager/js/prompt-bridge-host.js'));
-const { collapseLinkedWidget, isLinked, linkNoteText, primitiveTextValue, storedWidgetValue } = await import(api.fileURL('/prompt_manager/js/text-links.js'));
-const { normalizeSaveWidget } = await import(api.fileURL('/prompt_manager/js/save-to-library.js'));
-const { WORKSPACE_ENTRY_ROUTE } = await import(api.fileURL('/prompt_manager/js/workspace-entry.js'));
+const { installClassicControls } = await import(api.fileURL('/api/prompt_manager/js/classic-node.js'));
+const { installFocusedNode, installSplitNode, installPairNode } = await import(api.fileURL('/api/prompt_manager/js/focused-node.js'));
+const { installPromptBridge } = await import(api.fileURL('/api/prompt_manager/js/prompt-bridge-host.js'));
+const { collapseLinkedWidget, isLinked, linkNoteText, primitiveTextValue, storedWidgetValue } = await import(api.fileURL('/api/prompt_manager/js/text-links.js'));
+const { normalizeSaveWidget } = await import(api.fileURL('/api/prompt_manager/js/save-to-library.js'));
+const { WORKSPACE_ENTRY_ROUTE } = await import(api.fileURL('/api/prompt_manager/js/workspace-entry.js'));
 const promptManagerTypes = new Set(['PromptManager', 'PromptManagerText', 'PromptManagerFocused', 'PromptManagerSplit', 'PromptManagerPair']);
 
 // ============================================================================

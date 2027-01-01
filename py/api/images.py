@@ -552,7 +552,7 @@ def _thumbnail_is_fresh(src, dst):
 
 
 # Caps on request-driven work (list sizes, scans, request bodies).
-MAX_GALLERY_FILES = 50_000
+MAX_GALLERY_FILES = 65_000
 MAX_BULK_LIMIT = 5_000
 MAX_JSON_BODY_BYTES = 1024 * 1024
 
@@ -931,8 +931,8 @@ def _name_suffix(name):
 def _walk_media(output_path, max_files):
     """Yield the ``os.DirEntry`` of each media file under *output_path*.
 
-    Symlinks are never followed, ``thumbnails/`` and trash folders are
-    skipped (``utils.media_folders``, #501), descent stops
+    Symlinks are never followed, ``thumbnails/``, ``.thumbnails_cache/`` and
+    trash folders are skipped (``utils.media_folders``, #501), descent stops
     at MAX_SCAN_DEPTH and at most *max_files* entries are produced. The order
     is ``os.walk``'s (top-down, subfolders in ``os.scandir`` order, files by
     name), which the gallery's ties in mtime keep. Each entry's type comes

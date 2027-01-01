@@ -234,6 +234,22 @@ _GZIP_TYPES = frozenset(
     )
 )
 _gzip_registered = False
+_HOST_HANDLED_TYPES = frozenset(("application/json", "text/plain"))
+
+
+def _host_compresses_bodies(request) -> bool:
+    """Whether ComfyUI's compress_body middleware is installed.
+
+    ComfyUI adds it with ``--enable-compress-response-body`` and compresses
+    application/json and text/plain after this middleware. Leave those types
+    to it: compressing them here too makes the body gzip inside deflate (or
+    gzip inside gzip), which browsers fail to parse. Other types it ignores
+    (HTML, CSS, JavaScript) are still compressed here.
+    """
+    return any(
+        getattr(middleware, "__name__", "") == "compress_body"
+        for middleware in request.app.middlewares
+    )
 
 
 @web.middleware
@@ -260,6 +276,8 @@ async def _gzip_middleware(request, handler):
 
     content_type = response.content_type or ""
     if not any(ct in content_type for ct in _GZIP_TYPES):
+        return response
+    if content_type in _HOST_HANDLED_TYPES and _host_compresses_bodies(request):
         return response
 
     compressed = gzip_module.compress(body, compresslevel=6)

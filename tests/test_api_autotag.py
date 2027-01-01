@@ -950,6 +950,7 @@ class TestScanOutputDir(AutotagAPITestCase):
         thumbs.mkdir(parents=True)
         (thumbs / "b_thumb.JPG").write_bytes(b"t")
         self._make_image(self.output_dir / "thumbnails", "ignored.png")
+        self._make_image(self.output_dir / ".thumbnails_cache", "ignored.jpg")
         self.api._find_comfyui_output_dir = lambda: str(self.output_dir)
 
         resp = await self.client.request("GET", "/prompt_manager/scan_output_dir")

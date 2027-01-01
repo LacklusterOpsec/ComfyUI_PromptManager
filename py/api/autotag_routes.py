@@ -163,7 +163,7 @@ _MEDIA_EXTENSIONS = frozenset(
     {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tiff", ".tif", ".avif"}
 )
 # Bounds for scan_output_dir: a runaway output tree must not pin the server.
-_SCAN_MAX_FILES = 50_000
+_SCAN_MAX_FILES = 65_000
 _SCAN_MAX_DEPTH = 12
 
 
@@ -1438,9 +1438,9 @@ class AutotagRoutesMixin:
     def _collect_scan_files(output_path: Path):
         """Media files under ``output_path`` from a bounded, symlink-free walk.
 
-        Descends at most ``_SCAN_MAX_DEPTH`` levels, skips ``thumbnails`` and
-        trash folders (``utils.media_folders``) and symlinked files, and stops
-        after ``_SCAN_MAX_FILES`` files.
+        Descends at most ``_SCAN_MAX_DEPTH`` levels, skips ``thumbnails``,
+        ``.thumbnails_cache`` and trash folders (``utils.media_folders``) and
+        symlinked files, and stops after ``_SCAN_MAX_FILES`` files.
         Returns ``(paths, truncated)``.
         """
         found = []

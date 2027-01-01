@@ -784,6 +784,8 @@ class TestCollectMediaFiles(AdminAPITestCase):
         (self.output_dir / "thumbnails" / "a_thumb.png").write_bytes(b"x")
         (self.output_dir / "sub" / "thumbnails").mkdir()
         (self.output_dir / "sub" / "thumbnails" / "e_thumb.jpg").write_bytes(b"x")
+        (self.output_dir / ".thumbnails_cache").mkdir()
+        (self.output_dir / ".thumbnails_cache" / "f.jpg").write_bytes(b"x")
         self.assertEqual(self._collect(), ["a.png", "b.PNG", "c.Mp4", "sub/e.jpg"])
 
     def test_symlinked_files_and_directories_are_skipped(self):
@@ -824,7 +826,7 @@ class TestCollectMediaFiles(AdminAPITestCase):
         import py.api.admin as admin_module
         from unittest.mock import patch
 
-        self.assertEqual(admin_module.MAX_SCAN_FILES, 50_000)
+        self.assertEqual(admin_module.MAX_SCAN_FILES, 65_000)
         for i in range(6):
             (self.output_dir / f"{i}.png").write_bytes(b"x")
         with patch.object(admin_module, "MAX_SCAN_FILES", 4):

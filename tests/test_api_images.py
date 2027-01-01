@@ -1059,6 +1059,7 @@ class TestMediaScanCaps(ImageAPITestCase):
     def test_gallery_scan_skips_thumbnails_and_non_media(self):
         make_png(self.output_dir / "keep.png")
         make_png(self.output_dir / "thumbnails" / "keep_thumb.png")
+        make_png(self.output_dir / ".thumbnails_cache" / "keep_cache.jpg")
         (self.output_dir / "notes.txt").write_text("x")
 
         found = [p.name for p, _ in self.api._scan_gallery_files_sync(self.output_dir)]

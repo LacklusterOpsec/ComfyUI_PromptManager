@@ -108,7 +108,7 @@ SCAN_BATCH_SIZE = 50  # Files per executor call during the output scan
 # '<db>.backup_*' files kept next to the live database: one pool for the
 # restore backups and the maintenance safety backups (py/api/maintenance.py).
 MAX_SAFETY_BACKUPS = 10
-MAX_SCAN_FILES = 50_000  # Upper bound on media files one scan will look at
+MAX_SCAN_FILES = 65_000  # Upper bound on media files one scan will look at
 SCAN_COUNT_KEYS = (
     "processed",
     "found",
@@ -134,11 +134,11 @@ DUPLICATE_FIND_LEGACY_TITLE = "Find duplicate image files (gallery page)"
 def _collect_media_files(output_dirs, extensions):
     """Media files under ``output_dirs`` (blocking), bounded and symlink-free.
 
-    Walks each root without following symlinks, skips ``thumbnails`` and
-    trash folders (``utils.media_folders``) and symlinked files, never
-    descends more than MAX_SCAN_DEPTH levels and stops after MAX_SCAN_FILES
-    files in total. Extensions match case-insensitively and each path is
-    listed once.
+    Walks each root without following symlinks, skips ``thumbnails``,
+    ``.thumbnails_cache`` and trash folders (``utils.media_folders``) and
+    symlinked files, never descends more than MAX_SCAN_DEPTH levels and stops
+    after MAX_SCAN_FILES files in total. Extensions match case-insensitively
+    and each path is listed once.
     """
     wanted = {ext.lower() for ext in extensions}
     found = []
